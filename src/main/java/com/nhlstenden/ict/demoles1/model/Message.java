@@ -18,7 +18,7 @@ public class Message {
 
 
 
-    @ManyToOne()
+    @ManyToOne(cascade = CascadeType.ALL)
     private Author author;
 
     public Message() {}

@@ -4,6 +4,7 @@ import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.model.Message;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
 import com.nhlstenden.ict.demoles1.repository.MessageRepository;
+import jakarta.transaction.Transactional;
 import net.datafaker.Faker;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
@@ -17,12 +18,16 @@ import java.util.stream.IntStream;
 public class DataSeeder implements CommandLineRunner {
 
     private final MessageRepository messageRepository;
+    private final AuthorRepository authorRepository;
 
-    public DataSeeder(MessageRepository messageRepository) {
+    public DataSeeder(MessageRepository messageRepository, AuthorRepository authorRepository) {
         this.messageRepository = messageRepository;
+        this.authorRepository = authorRepository;
     }
 
     @Override
+    //this annotation is needed to make sure that the author and message are saved in the same transaction, otherwise detached entity exception will be thrown when saving the message with an author that is not yet saved.
+    @Transactional
     public void run(String... args) throws Exception {
         var faker = new Faker(new Random(42));
 
@@ -30,6 +35,10 @@ public class DataSeeder implements CommandLineRunner {
                 IntStream.rangeClosed(1, 3)
                     .mapToObj(_ -> new Author(faker.name().firstName() + " " +faker.name().lastName()))
                     .toList();
+
+        //make sure to save the authors first, so that they have an ID when we assign them to messages
+        //otherwise, only others with message will be saved.
+        authorRepository.saveAll(authors);
 
         var messages =
                 IntStream
