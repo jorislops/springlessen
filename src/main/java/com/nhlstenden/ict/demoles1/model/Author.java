@@ -14,8 +14,7 @@ public class Author {
     private Long id;
     private String name;
 
-    @OneToMany(mappedBy = "author")
-    @JsonIgnore
+    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
     private List<Message> messages;
 
     public Author() {}

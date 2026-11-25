@@ -1,5 +1,6 @@
 package com.nhlstenden.ict.demoles1.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.Objects;
@@ -20,6 +21,7 @@ public class Message {
 
     @ManyToOne(cascade = CascadeType.ALL)
     @JoinColumn(nullable = false)
+    @JsonIgnore
     private Author author;
 
     public Message() {}
