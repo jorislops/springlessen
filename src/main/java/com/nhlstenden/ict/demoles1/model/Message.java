@@ -16,6 +16,9 @@ public class Message {
     @Column(nullable = false)
     private String text;
 
+    @ManyToOne()
+    private Author author;
+
     public Message() {}
 
 
