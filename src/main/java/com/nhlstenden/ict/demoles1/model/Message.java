@@ -19,6 +19,7 @@ public class Message {
 
 
     @ManyToOne(cascade = CascadeType.ALL)
+    @JoinColumn(nullable = false)
     private Author author;
 
     public Message() {}

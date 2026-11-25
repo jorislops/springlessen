@@ -10,6 +10,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Random;
 import java.util.stream.IntStream;
 
@@ -32,7 +33,7 @@ public class DataSeeder implements CommandLineRunner {
         var faker = new Faker(new Random(42));
 
         var authors =
-                IntStream.rangeClosed(1, 3)
+                IntStream.rangeClosed(1, 10)
                     .mapToObj(_ -> new Author(faker.name().firstName() + " " +faker.name().lastName()))
                     .toList();
 
@@ -40,12 +41,17 @@ public class DataSeeder implements CommandLineRunner {
         //otherwise, only others with message will be saved.
         authorRepository.saveAll(authors);
 
+        final List<Author> subSetOfAuthors =
+                authors.stream()
+                .filter(author -> faker.random().nextDouble(0, 1) < 0.8)
+                        .toList();
+
         var messages =
                 IntStream
-                        .rangeClosed(1, 10)
+                        .rangeClosed(1, 30)
                         .mapToObj(_ -> {
                             var message = new Message(faker.lorem().sentence());
-                            message.setAuthor(authors.get(faker.random().nextInt(authors.size())));
+                            message.setAuthor(subSetOfAuthors.get(faker.random().nextInt(subSetOfAuthors.size())));
                             return message;
                         })
                         .toList();
