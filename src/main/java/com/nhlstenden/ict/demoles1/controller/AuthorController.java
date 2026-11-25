@@ -1,7 +1,9 @@
 package com.nhlstenden.ict.demoles1.controller;
 
+import com.nhlstenden.ict.demoles1.dto.AuthorCreateDto;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
+import com.nhlstenden.ict.demoles1.service.AuthorCreateDtoMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +17,11 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorRepository authorRepository;
+    private final AuthorCreateDtoMapper authorCreateDtoMapper;
 
-    public AuthorController(AuthorRepository authorRepository) {
+    public AuthorController(AuthorRepository authorRepository, AuthorCreateDtoMapper authorCreateDtoMapper) {
         this.authorRepository = authorRepository;
+        this.authorCreateDtoMapper = authorCreateDtoMapper;
     }
 
     @GetMapping
@@ -53,7 +57,8 @@ public class AuthorController {
     @PostMapping
     @Transactional
     @ResponseStatus(HttpStatus.CREATED)
-    public void createAuthor(@RequestBody Author author) {
+    public void createAuthor(@RequestBody AuthorCreateDto authorCreateDto) {
+        Author author = authorCreateDtoMapper.toEntity(authorCreateDto);
         authorRepository.save(author);
     }
 
