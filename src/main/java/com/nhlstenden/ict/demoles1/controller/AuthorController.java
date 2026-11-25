@@ -25,6 +25,11 @@ public class AuthorController {
         return ResponseEntity.ok(authorRepository.findAll());
     }
 
+    @GetMapping("/includeMessages")
+    public ResponseEntity<List<Author>> getAuthorsIncludeMessages() {
+        return ResponseEntity.ok(authorRepository.findAllIncludeMessages());
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Author> getAuthor(@PathVariable Long id) {
         return ResponseEntity.of(authorRepository.findById(id));

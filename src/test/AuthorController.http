@@ -4,6 +4,9 @@
 ### Get all authors
 GET {{baseUrl}}/api/authors
 
+### Get all authors including their messages
+GET {{baseUrl}}/api/authors/includeMessages
+
 ### Get an author by path ID
 GET {{baseUrl}}/api/authors/{{authorId}}
 

@@ -14,7 +14,7 @@ public class Author {
     private Long id;
     private String name;
 
-    @OneToMany(mappedBy = "author", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "author")
     private List<Message> messages;
 
     public Author() {}
