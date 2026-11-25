@@ -6,6 +6,7 @@ import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
 import com.nhlstenden.ict.demoles1.repository.MessageRepository;
 import jakarta.transaction.Transactional;
 import net.datafaker.Faker;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -21,6 +22,15 @@ public class DataSeeder implements CommandLineRunner {
     private final MessageRepository messageRepository;
     private final AuthorRepository authorRepository;
 
+    @Value("${data-seeder.number-of-authors:3}")
+    private int NUMBER_OF_AUTHORS;
+
+    @Value("${data-seeder.number-of-messages:10}")
+    private int NUMBER_OF_MESSAGES;
+
+    @Value("${data-seeder.author-probability:0.8}")
+    private float AUTHOR_PROBABILITY;
+
     public DataSeeder(MessageRepository messageRepository, AuthorRepository authorRepository) {
         this.messageRepository = messageRepository;
         this.authorRepository = authorRepository;
@@ -33,7 +43,7 @@ public class DataSeeder implements CommandLineRunner {
         var faker = new Faker(new Random(42));
 
         var authors =
-                IntStream.rangeClosed(1, 10)
+                IntStream.rangeClosed(1, NUMBER_OF_AUTHORS)
                     .mapToObj(_ -> new Author(faker.name().firstName() + " " +faker.name().lastName()))
                     .toList();
 
@@ -43,12 +53,12 @@ public class DataSeeder implements CommandLineRunner {
 
         final List<Author> subSetOfAuthors =
                 authors.stream()
-                .filter(author -> faker.random().nextDouble(0, 1) < 0.8)
+                .filter(author -> faker.random().nextDouble(0, 1) < AUTHOR_PROBABILITY)
                         .toList();
 
         var messages =
                 IntStream
-                        .rangeClosed(1, 30)
+                        .rangeClosed(1, NUMBER_OF_MESSAGES)
                         .mapToObj(_ -> {
                             var message = new Message(faker.lorem().sentence());
                             message.setAuthor(subSetOfAuthors.get(faker.random().nextInt(subSetOfAuthors.size())));

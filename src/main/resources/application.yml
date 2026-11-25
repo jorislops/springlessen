@@ -1,15 +1,7 @@
 spring:
   application:
     name: les1
-  datasource:
-    url: jdbc:postgresql://localhost:5432/lesdemo1
-    username: postgres
-    password: postgres
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    hibernate:
-      ddl-auto: create-drop
-    show-sql: on
+
 
 greeting:
   default: "Hello, World!"
