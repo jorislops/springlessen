@@ -22,10 +22,15 @@ public class MessageController {
         this.messageRepository = messageRepository;
     }
 
+    @GetMapping
+    public ResponseEntity<List<Message>> getMessages() {
+        return ResponseEntity.ok(messageRepository.findAll());
+    }
+
     @GetMapping("/{id}")
-    public Message getMessage(@PathVariable int id) {
-        return messageRepository.findById((long) id).orElse(null);
-     }
+    public ResponseEntity<Message> getMessage(@PathVariable int id) {
+        return ResponseEntity.of(messageRepository.findById((long) id));
+    }
 
     @GetMapping("/byIndex")
     public ResponseEntity<Message> getMessageByQueryParam(@RequestParam(name = "id", required = true) int id) {

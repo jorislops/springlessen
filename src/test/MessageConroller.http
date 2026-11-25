@@ -1,6 +1,9 @@
 @baseUrl = http://localhost:8080
 @messageId = 1
 
+### Get all messages
+GET {{baseUrl}}/api/messages
+
 ### Get a message by path ID
 GET {{baseUrl}}/api/messages/{{messageId}}
 

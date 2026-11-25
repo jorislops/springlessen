@@ -1,5 +1,6 @@
 package com.nhlstenden.ict.demoles1.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -14,6 +15,7 @@ public class Author {
     private String name;
 
     @OneToMany(mappedBy = "author")
+    @JsonIgnore
     private List<Message> messages;
 
     public Author() {}
