@@ -9,6 +9,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -60,11 +61,13 @@ public class MessageController {
 
     @PatchMapping("/{id}")
     @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateMessageText(@PathVariable int id, @RequestBody String text) {
-        Message message = messageRepository.findById((long) id).orElse(null);
-        if (message != null) {
-            message.setText(text);
-            messageRepository.save(message);
-        }
+        Message message = messageRepository.findById((long) id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Message not found"));
+
+        message.setText(text);
+        messageRepository.save(message);
     }
 }
