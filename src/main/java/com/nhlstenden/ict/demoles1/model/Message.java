@@ -16,6 +16,8 @@ public class Message {
     @Column(nullable = false)
     private String text;
 
+
+
     @ManyToOne()
     private Author author;
 
@@ -44,15 +46,11 @@ public class Message {
     }
 
 
-    @Override
-    public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
-        Message message = (Message) o;
-        return Objects.equals(id, message.id) && Objects.equals(text, message.text);
+    public Author getAuthor() {
+        return author;
     }
 
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, text);
+    public void setAuthor(Author author) {
+        this.author = author;
     }
 }

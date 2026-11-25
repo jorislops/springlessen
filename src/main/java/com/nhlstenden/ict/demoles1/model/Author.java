@@ -13,7 +13,7 @@ public class Author {
     private Long id;
     private String name;
 
-    @OneToMany()
+    @OneToMany(mappedBy = "author")
     private List<Message> messages;
 
     public Author() {}
