@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:8080
+@authorId = 1
+
+### Get all authors
+GET {{baseUrl}}/api/authors
+
+### Get an author by path ID
+GET {{baseUrl}}/api/authors/{{authorId}}
+
+### Get an author by query parameter
+GET {{baseUrl}}/api/authors/byIndex?id={{authorId}}
+
+### Create an author
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "name": "Example Author"
+}
+
+### Update an author
+PUT {{baseUrl}}/api/authors/{{authorId}}
+Content-Type: application/json
+
+{
+  "name": "Updated Author"
+}
+
+### Update only the author name
+PATCH {{baseUrl}}/api/authors/{{authorId}}
+Content-Type: text/plain
+
+Patched Author
+
+### Delete an author
+DELETE {{baseUrl}}/api/authors/{{authorId}}

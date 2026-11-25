@@ -1,0 +1,73 @@
+package com.nhlstenden.ict.demoles1.controller;
+
+import com.nhlstenden.ict.demoles1.model.Author;
+import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
+import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/authors")
+public class AuthorController {
+
+    private final AuthorRepository authorRepository;
+
+    public AuthorController(AuthorRepository authorRepository) {
+        this.authorRepository = authorRepository;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Author>> getAuthors() {
+        return ResponseEntity.ok(authorRepository.findAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Author> getAuthor(@PathVariable Long id) {
+        return ResponseEntity.of(authorRepository.findById(id));
+    }
+
+    @GetMapping("/byIndex")
+    public ResponseEntity<Author> getAuthorByQueryParam(@RequestParam(name = "id") Long id) {
+        return ResponseEntity.of(authorRepository.findById(id));
+    }
+
+    @PostMapping
+    @Transactional
+    @ResponseStatus(HttpStatus.CREATED)
+    public void createAuthor(@RequestBody Author author) {
+        authorRepository.save(author);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAuthor(@PathVariable Long id) {
+        authorRepository.deleteById(id);
+    }
+
+    @PutMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateAuthor(@PathVariable Long id, @RequestBody Author author) {
+        Author existingAuthor = authorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Author not found"));
+        existingAuthor.setName(author.getName());
+        authorRepository.save(existingAuthor);
+    }
+
+    @PatchMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateAuthorName(@PathVariable Long id, @RequestBody String name) {
+        Author author = authorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Author not found"));
+        author.setName(name);
+        authorRepository.save(author);
+    }
+}
