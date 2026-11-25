@@ -30,6 +30,16 @@ public class AuthorController {
         return ResponseEntity.ok(authorRepository.findAllIncludeMessages());
     }
 
+    @GetMapping("/byName")
+    public ResponseEntity<List<Author>> findAuthorsByName(@RequestParam(name = "name", required = true) String name) {
+        return ResponseEntity.ok(authorRepository.findAuthorByNameContainingIgnoreCase(name));
+    }
+
+    @GetMapping("/byNameIncludeMessages")
+    public ResponseEntity<List<Author>> findAuthorsByNameIncludeMessages(@RequestParam(name = "name", required = true) String name) {
+        return ResponseEntity.ok(authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Author> getAuthor(@PathVariable Long id) {
         return ResponseEntity.of(authorRepository.findById(id));

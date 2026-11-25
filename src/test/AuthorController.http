@@ -7,6 +7,12 @@ GET {{baseUrl}}/api/authors
 ### Get all authors including their messages
 GET {{baseUrl}}/api/authors/includeMessages
 
+### Get an author by
+GET {{baseUrl}}/api/authors/byName?name=ma
+
+### Get an author including Messages by query parameter
+GET {{baseUrl}}/api/authors/byNameIncludeMessages?name=ma
+
 ### Get an author by path ID
 GET {{baseUrl}}/api/authors/{{authorId}}
 
