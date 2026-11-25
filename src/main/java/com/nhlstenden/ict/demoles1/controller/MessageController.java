@@ -3,7 +3,6 @@ package com.nhlstenden.ict.demoles1.controller;
 
 import com.nhlstenden.ict.demoles1.model.Message;
 import com.nhlstenden.ict.demoles1.repository.IMessageRepository;
-import com.nhlstenden.ict.demoles1.repository.MessageRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import org.springframework.web.bind.annotation.*;

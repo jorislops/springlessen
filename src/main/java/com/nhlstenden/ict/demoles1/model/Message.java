@@ -23,6 +23,10 @@ public class Message {
 
     public Message() {}
 
+    public Message(String text) {
+        this.text = text;
+    }
+
 
     public Long getId() {
         return id;
