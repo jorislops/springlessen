@@ -3,8 +3,11 @@ package com.nhlstenden.ict.demoles1.controller;
 
 import com.nhlstenden.ict.demoles1.model.Message;
 import com.nhlstenden.ict.demoles1.repository.IMessageRepository;
+import com.nhlstenden.ict.demoles1.repository.MessageRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,39 +16,50 @@ import java.util.List;
 @RequestMapping("/api/messages")
 public class MessageController {
 
+    private final MessageRepository messageRepository;
 
-    private final EntityManager entityManager;
-
-    private final IMessageRepository messageRepository;
-
-    public MessageController(IMessageRepository messageRepository, EntityManager entityManager) {
+    public MessageController(MessageRepository messageRepository) {
         this.messageRepository = messageRepository;
-        this.entityManager = entityManager;
-    }
-
-    @GetMapping()
-    public List<Message> helloWorld() {
-        return messageRepository.getAll();
     }
 
     @GetMapping("/{id}")
     public Message getMessage(@PathVariable int id) {
-        return entityManager.find(Message.class, (long) id);
+        return messageRepository.findById((long) id).orElse(null);
      }
 
     @GetMapping("/byIndex")
-    public Message getMessageByQueryParam(@RequestParam(name = "id", required = true) int id) {
-        return entityManager.find(Message.class, (long) id);
+    public ResponseEntity<Message> getMessageByQueryParam(@RequestParam(name = "id", required = true) int id) {
+        return ResponseEntity.of(messageRepository.findById((long) id));
     }
-
 
     @PostMapping()
     @Transactional
-    @ResponseStatus(org.springframework.http.HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.CREATED)
     public void createMessage(@RequestBody Message message) {
-        entityManager.persist(message);
-//        messageRepository.add(message);
+        messageRepository.save(message);
     }
 
+    @DeleteMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteMessage(@PathVariable int id) {
+        messageRepository.deleteById((long) id);
+    }
 
+    @PutMapping("/{id}")
+    @Transactional
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateMessage(@PathVariable int id, @RequestBody Message message) {
+        messageRepository.save(message);
+    }
+
+    @PatchMapping("/{id}")
+    @Transactional
+    public void updateMessageText(@PathVariable int id, @RequestBody String text) {
+        Message message = messageRepository.findById((long) id).orElse(null);
+        if (message != null) {
+            message.setText(text);
+            messageRepository.save(message);
+        }
+    }
 }

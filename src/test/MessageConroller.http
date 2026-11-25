@@ -1,0 +1,41 @@
+@baseUrl = http://localhost:8080
+@messageId = 1
+
+### Get a message by path ID
+GET {{baseUrl}}/api/messages/{{messageId}}
+
+### Get a message by query parameter
+GET {{baseUrl}}/api/messages/byIndex?id={{messageId}}
+
+### Create a message
+POST {{baseUrl}}/api/messages
+Content-Type: application/json
+
+{
+  "text": "Hello, world!",
+  "author": {
+    "name": "Example Author"
+  }
+}
+
+### Update a message
+# The current controller uses the body ID, so keep it equal to the path ID.
+PUT {{baseUrl}}/api/messages/{{messageId}}
+Content-Type: application/json
+
+{
+  "id": {{messageId}},
+  "text": "Updated message",
+  "author": {
+    "name": "Example Author"
+  }
+}
+
+### Update only the message text
+PATCH {{baseUrl}}/api/messages/{{messageId}}
+Content-Type: text/plain
+
+Patched message text
+
+### Delete a message
+DELETE {{baseUrl}}/api/messages/{{messageId}}
