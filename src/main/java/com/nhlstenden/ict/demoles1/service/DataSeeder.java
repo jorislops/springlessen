@@ -44,7 +44,9 @@ public class DataSeeder implements CommandLineRunner {
 
         var authors =
                 IntStream.rangeClosed(1, NUMBER_OF_AUTHORS)
-                    .mapToObj(_ -> new Author(faker.name().firstName() + " " +faker.name().lastName()))
+                    .mapToObj(_ ->
+                            new Author(faker.name().firstName(), faker.name().lastName(), faker.credentials().password())
+                    )
                     .toList();
 
         //make sure to save the authors first, so that they have an ID when we assign them to messages

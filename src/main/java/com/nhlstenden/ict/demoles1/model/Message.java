@@ -39,9 +39,16 @@ public class Message {
         this.id = id;
     }
 
+
+
     public Message(Long id, String text) {
         this.id = id;
         this.text = text;
+    }
+
+    public Message(String text, Author author) {
+        this.text = text;
+        this.author = author;
     }
 
     public String getText() {

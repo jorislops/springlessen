@@ -24,7 +24,10 @@ POST {{baseUrl}}/api/authors
 Content-Type: application/json
 
 {
-  "name": "Example Author"
+  "firstname": "Example",
+  "lastname": "Author",
+  "password": "password",
+  "passwordConfirm": "password"
 }
 
 ### Update an author
@@ -32,14 +35,20 @@ PUT {{baseUrl}}/api/authors/{{authorId}}
 Content-Type: application/json
 
 {
-  "name": "Updated Author"
+    "firstname": "Updated",
+    "lastname": "Author",
+    "password": "newpassword",
+    "passwordConfirm": "newpassword"
 }
 
 ### Update only the author name
 PATCH {{baseUrl}}/api/authors/{{authorId}}
-Content-Type: text/plain
+Content-Type: application/json
 
-Patched Author
+{
+    "fullname": "PatchedUpdated PatchAuthor"
+
+}
 
 ### Delete an author
 DELETE {{baseUrl}}/api/authors/{{authorId}}

@@ -1,9 +1,9 @@
 package com.nhlstenden.ict.demoles1.controller;
 
-import com.nhlstenden.ict.demoles1.dto.AuthorCreateDto;
+import com.nhlstenden.ict.demoles1.dto.*;
+import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
-import com.nhlstenden.ict.demoles1.service.AuthorCreateDtoMapper;
 import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,48 +17,62 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorRepository authorRepository;
-    private final AuthorCreateDtoMapper authorCreateDtoMapper;
 
-    public AuthorController(AuthorRepository authorRepository, AuthorCreateDtoMapper authorCreateDtoMapper) {
+    private final AuthorMapper authorMapper;
+
+    public AuthorController(AuthorRepository authorRepository, AuthorMapper authorMapper) {
         this.authorRepository = authorRepository;
-        this.authorCreateDtoMapper = authorCreateDtoMapper;
+        this.authorMapper = authorMapper;
     }
 
     @GetMapping
-    public ResponseEntity<List<Author>> getAuthors() {
-        return ResponseEntity.ok(authorRepository.findAll());
+    public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthors() {
+        var authors = authorRepository.findAll();
+        var dtos = authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/includeMessages")
-    public ResponseEntity<List<Author>> getAuthorsIncludeMessages() {
-        return ResponseEntity.ok(authorRepository.findAllIncludeMessages());
+    public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthorsIncludeMessages() {
+        List<Author> authorsIncludeMessages = authorRepository.findAllIncludeMessages();
+        List<AuthorWithMessagesResponse> dtos = authorMapper.toAuthorWithMessagesResponses(authorsIncludeMessages);
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/byName")
-    public ResponseEntity<List<Author>> findAuthorsByName(@RequestParam(name = "name", required = true) String name) {
-        return ResponseEntity.ok(authorRepository.findAuthorByNameContainingIgnoreCase(name));
+    public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByName(@RequestParam(name = "name", required = true) String name) {
+        var authors = authorRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(name, name);
+        var dtos = authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/byNameIncludeMessages")
-    public ResponseEntity<List<Author>> findAuthorsByNameIncludeMessages(@RequestParam(name = "name", required = true) String name) {
-        return ResponseEntity.ok(authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name));
+    public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByNameIncludeMessages(@RequestParam(name = "name", required = true) String name) {
+        var authors = authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name);
+        var dtos = authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(dtos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Author> getAuthor(@PathVariable Long id) {
-        return ResponseEntity.of(authorRepository.findById(id));
+    public ResponseEntity<AuthorResponse> getAuthor(@PathVariable Long id) {
+        var author = authorRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found"));
+        var authorDto = authorMapper.toAuthorResponse(author);
+        return ResponseEntity.ok(authorDto);
     }
 
     @GetMapping("/byIndex")
-    public ResponseEntity<Author> getAuthorByQueryParam(@RequestParam(name = "id") Long id) {
-        return ResponseEntity.of(authorRepository.findById(id));
+    public ResponseEntity<AuthorResponse> getAuthorByQueryParam(@RequestParam(name = "id") Long id) {
+        var author = authorRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Author not found"));
+        var authorDto = authorMapper.toAuthorResponse(author);
+        return ResponseEntity.ok(authorDto);
     }
 
     @PostMapping
     @Transactional
     @ResponseStatus(HttpStatus.CREATED)
-    public void createAuthor(@RequestBody AuthorCreateDto authorCreateDto) {
-        Author author = authorCreateDtoMapper.toEntity(authorCreateDto);
+    public void createAuthor(@RequestBody CreateAuthorRequest authorCreateDto) {
+        Author author = authorMapper.toAuthorEntity(authorCreateDto);
         authorRepository.save(author);
     }
 
@@ -72,22 +86,27 @@ public class AuthorController {
     @PutMapping("/{id}")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateAuthor(@PathVariable Long id, @RequestBody Author author) {
+    public void updateAuthor(@PathVariable Long id, @RequestBody UpdateAuthorRequest authorRequest) {
         Author existingAuthor = authorRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Author not found"));
-        existingAuthor.setName(author.getName());
+
+        authorMapper.updateAuthorFromDto(authorRequest, existingAuthor);
+
         authorRepository.save(existingAuthor);
     }
 
     @PatchMapping("/{id}")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateAuthorName(@PathVariable Long id, @RequestBody String name) {
+    public void updateAuthorName(@PathVariable Long id, @RequestBody UpdateAuthorNameRequest updateAuthorNameRequest) {
         Author author = authorRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Author not found"));
-        author.setName(name);
+
+
+        authorMapper.updateName(updateAuthorNameRequest, author);
+
         authorRepository.save(author);
     }
 }
