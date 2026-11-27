@@ -1,11 +1,7 @@
 package com.nhlstenden.ict.demoles1.service;
 
-import com.nhlstenden.ict.demoles1.dto.AuthorResponse;
-import com.nhlstenden.ict.demoles1.dto.AuthorWithMessagesResponse;
-import com.nhlstenden.ict.demoles1.dto.CreateAuthorRequest;
-import com.nhlstenden.ict.demoles1.dto.UpdateAuthorNameRequest;
-import com.nhlstenden.ict.demoles1.dto.UpdateAuthorRequest;
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
+import com.nhlstenden.ict.demoles1.exception.PasswordMismatchException;
 import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
@@ -25,42 +21,37 @@ public class AuthorService {
     }
 
     @Transactional(readOnly = true)
-    public List<AuthorWithMessagesResponse> getAll() {
-        return authorMapper.toAuthorWithMessagesResponses(
-                authorRepository.findAllIncludeMessages());
+    public List<Author> getAll() {
+        return authorRepository.findAllIncludeMessages();
     }
 
     @Transactional(readOnly = true)
-    public AuthorResponse getById(Long id) {
-        Author author = findAuthor(id);
-        return authorMapper.toAuthorResponse(author);
+    public Author getById(Long id) {
+        return findAuthor(id);
     }
 
     @Transactional(readOnly = true)
-    public List<AuthorWithMessagesResponse> findByName(String name) {
-        return authorMapper.toAuthorWithMessagesResponses(
-                authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name));
+    public List<Author> findByName(String name) {
+        return authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name);
     }
 
     @Transactional
-    public AuthorResponse create(CreateAuthorRequest request) {
-        validatePasswords(request.password(), request.passwordConfirm());
-        Author author = authorMapper.toAuthorEntity(request);
-        Author saved = authorRepository.save(author);
-        return authorMapper.toAuthorResponse(saved);
+    public Author create(Author author, String passwordConfirmation) {
+        validatePasswordConfirmation(author.getPassword(), passwordConfirmation);
+        return authorRepository.save(author);
     }
 
     @Transactional
-    public void update(Long id, UpdateAuthorRequest request) {
-        validatePasswords(request.password(), request.passwordConfirm());
+    public void update(Long id, Author values, String passwordConfirmation) {
+        validatePasswordConfirmation(values.getPassword(), passwordConfirmation);
         Author author = findAuthor(id);
-        authorMapper.updateAuthorFromDto(request, author);
+        authorMapper.updateAuthorFromEntity(values, author);
     }
 
     @Transactional
-    public void updateName(Long id, UpdateAuthorNameRequest request) {
+    public void updateName(Long id, Author values) {
         Author author = findAuthor(id);
-        authorMapper.updateName(request, author);
+        authorMapper.updateNameFromEntity(values, author);
     }
 
     @Transactional
@@ -74,9 +65,9 @@ public class AuthorService {
                 .orElseThrow(() -> new ResourceNotFoundException("Author", id));
     }
 
-    private void validatePasswords(String password, String confirmation) {
-        if (!password.equals(confirmation)) {
-            throw new IllegalArgumentException("Password confirmation must match password");
+    private void validatePasswordConfirmation(String password, String confirmation) {
+        if (password == null || confirmation == null || !password.equals(confirmation)) {
+            throw new PasswordMismatchException();
         }
     }
 }

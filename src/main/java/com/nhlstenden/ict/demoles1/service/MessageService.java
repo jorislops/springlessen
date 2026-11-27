@@ -1,8 +1,5 @@
 package com.nhlstenden.ict.demoles1.service;
 
-import com.nhlstenden.ict.demoles1.dto.CreateMessageRequest;
-import com.nhlstenden.ict.demoles1.dto.MessageResponse;
-import com.nhlstenden.ict.demoles1.dto.UpdateMessageRequest;
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.model.Message;
@@ -24,28 +21,25 @@ public class MessageService {
     }
 
     @Transactional(readOnly = true)
-    public List<MessageResponse> getAll() {
-        return messageRepository.findAll().stream()
-                .map(this::toResponse)
-                .toList();
+    public List<Message> getAll() {
+        return messageRepository.findAll();
     }
 
     @Transactional(readOnly = true)
-    public MessageResponse getById(Long id) {
-        return toResponse(findMessage(id));
+    public Message getById(Long id) {
+        return findMessage(id);
     }
 
     @Transactional
-    public MessageResponse create(CreateMessageRequest request) {
-        Author author = authorRepository.findById(request.authorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Author", request.authorId()));
-        Message message = new Message(request.text(), author);
-        return toResponse(messageRepository.save(message));
+    public Message create(String text, Long authorId) {
+        Author author = authorRepository.findById(authorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Author", authorId));
+        return messageRepository.save(new Message(text, author));
     }
 
     @Transactional
-    public void update(Long id, UpdateMessageRequest request) {
-        findMessage(id).setText(request.text());
+    public void update(Long id, String text) {
+        findMessage(id).setText(text);
     }
 
     @Transactional
@@ -58,7 +52,4 @@ public class MessageService {
                 .orElseThrow(() -> new ResourceNotFoundException("Message", id));
     }
 
-    private MessageResponse toResponse(Message message) {
-        return new MessageResponse(message.getId(), message.getText());
-    }
 }

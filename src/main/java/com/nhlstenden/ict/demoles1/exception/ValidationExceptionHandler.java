@@ -55,12 +55,12 @@ public class ValidationExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    ProblemDetail handleIllegalArgument(IllegalArgumentException ex) {
+    @ExceptionHandler(PasswordMismatchException.class)
+    ProblemDetail handlePasswordMismatch(PasswordMismatchException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(
                 HttpStatus.BAD_REQUEST, ex.getMessage());
-        problem.setTitle("Invalid request");
-        problem.setProperty("code", "INVALID_REQUEST");
+        problem.setTitle("Invalid password");
+        problem.setProperty("code", "PASSWORD_MISMATCH");
         return problem;
     }
 }

@@ -1,6 +1,8 @@
 package com.nhlstenden.ict.demoles1.controller;
 
 import com.nhlstenden.ict.demoles1.dto.*;
+import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
+import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.service.AuthorService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,45 +17,66 @@ import java.util.List;
 public class AuthorController {
 
     private final AuthorService authorService;
+    private final AuthorMapper authorMapper;
 
-    public AuthorController(AuthorService authorService) {
+    public AuthorController(AuthorService authorService, AuthorMapper authorMapper) {
         this.authorService = authorService;
+        this.authorMapper = authorMapper;
     }
 
     @GetMapping
     public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthors() {
-        return ResponseEntity.ok(authorService.getAll());
+        List<Author> authors = authorService.getAll();
+        List<AuthorWithMessagesResponse> responses =
+                authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/includeMessages")
     public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthorsIncludeMessages() {
-        return ResponseEntity.ok(authorService.getAll());
+        List<Author> authors = authorService.getAll();
+        List<AuthorWithMessagesResponse> responses =
+                authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/byName")
     public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByName(@RequestParam(name = "name", required = true) String name) {
-        return ResponseEntity.ok(authorService.findByName(name));
+        List<Author> authors = authorService.findByName(name);
+        List<AuthorWithMessagesResponse> responses =
+                authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/byNameIncludeMessages")
     public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByNameIncludeMessages(@RequestParam(name = "name", required = true) String name) {
-        return ResponseEntity.ok(authorService.findByName(name));
+        List<Author> authors = authorService.findByName(name);
+        List<AuthorWithMessagesResponse> responses =
+                authorMapper.toAuthorWithMessagesResponses(authors);
+        return ResponseEntity.ok(responses);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AuthorResponse> getAuthor(@PathVariable Long id) {
-        return ResponseEntity.ok(authorService.getById(id));
+        Author author = authorService.getById(id);
+        AuthorResponse response = authorMapper.toAuthorResponse(author);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/byIndex")
     public ResponseEntity<AuthorResponse> getAuthorByQueryParam(@RequestParam(name = "id") Long id) {
-        return ResponseEntity.ok(authorService.getById(id));
+        Author author = authorService.getById(id);
+        AuthorResponse response = authorMapper.toAuthorResponse(author);
+        return ResponseEntity.ok(response);
     }
 
     @PostMapping
     public ResponseEntity<AuthorResponse> createAuthor(@Valid @RequestBody CreateAuthorRequest request) {
-        AuthorResponse created = authorService.create(request);
-        URI location = URI.create("/api/authors/" + created.id());
+        Author authorValues = authorMapper.toAuthorEntity(request);
+        Author author = authorService.create(authorValues, request.passwordConfirm());
+        AuthorResponse created = authorMapper.toAuthorResponse(author);
+        String locationPath = "/api/authors/" + created.id();
+        URI location = URI.create(locationPath);
         return ResponseEntity.created(location).body(created);
     }
 
@@ -66,12 +89,17 @@ public class AuthorController {
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateAuthor(@PathVariable Long id, @Valid @RequestBody UpdateAuthorRequest authorRequest) {
-        authorService.update(id, authorRequest);
+        Author values = new Author();
+        authorMapper.updateAuthorFromDto(authorRequest, values);
+        authorService.update(id, values, authorRequest.passwordConfirm());
     }
 
     @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateAuthorName(@PathVariable Long id, @Valid @RequestBody UpdateAuthorNameRequest updateAuthorNameRequest) {
-        authorService.updateName(id, updateAuthorNameRequest);
+        Author values = new Author();
+        authorMapper.updateName(updateAuthorNameRequest, values);
+        authorService.updateName(id, values);
     }
+
 }
