@@ -5,6 +5,7 @@ import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -71,7 +72,7 @@ public class AuthorController {
     @PostMapping
     @Transactional
     @ResponseStatus(HttpStatus.CREATED)
-    public void createAuthor(@RequestBody CreateAuthorRequest authorCreateDto) {
+    public void createAuthor(@Valid @RequestBody CreateAuthorRequest authorCreateDto) {
         Author author = authorMapper.toAuthorEntity(authorCreateDto);
         authorRepository.save(author);
     }
@@ -86,7 +87,7 @@ public class AuthorController {
     @PutMapping("/{id}")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateAuthor(@PathVariable Long id, @RequestBody UpdateAuthorRequest authorRequest) {
+    public void updateAuthor(@PathVariable Long id, @Valid @RequestBody UpdateAuthorRequest authorRequest) {
         Author existingAuthor = authorRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Author not found"));
@@ -99,7 +100,7 @@ public class AuthorController {
     @PatchMapping("/{id}")
     @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateAuthorName(@PathVariable Long id, @RequestBody UpdateAuthorNameRequest updateAuthorNameRequest) {
+    public void updateAuthorName(@PathVariable Long id, @Valid @RequestBody UpdateAuthorNameRequest updateAuthorNameRequest) {
         Author author = authorRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Author not found"));

@@ -30,6 +30,18 @@ Content-Type: application/json
   "passwordConfirm": "password"
 }
 
+
+### Create an author with invalid input (test validation)
+POST {{baseUrl}}/api/authors
+Content-Type: application/json
+
+{
+  "firstname": "Example",
+  "lastname": "",
+  "password": "pas",
+  "passwordConfirm": ""
+}
+
 ### Update an author
 PUT {{baseUrl}}/api/authors/{{authorId}}
 Content-Type: application/json
