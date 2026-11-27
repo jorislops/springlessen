@@ -1,73 +1,64 @@
 package com.nhlstenden.ict.demoles1.controller;
 
 
-import com.nhlstenden.ict.demoles1.model.Message;
-import com.nhlstenden.ict.demoles1.repository.IMessageRepository;
-import com.nhlstenden.ict.demoles1.repository.MessageRepository;
-import jakarta.persistence.EntityManager;
-import jakarta.transaction.Transactional;
+import com.nhlstenden.ict.demoles1.dto.CreateMessageRequest;
+import com.nhlstenden.ict.demoles1.dto.MessageResponse;
+import com.nhlstenden.ict.demoles1.dto.UpdateMessageRequest;
+import com.nhlstenden.ict.demoles1.service.MessageService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 
+import java.net.URI;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/messages")
 public class MessageController {
 
-    private final MessageRepository messageRepository;
+    private final MessageService messageService;
 
-    public MessageController(MessageRepository messageRepository) {
-        this.messageRepository = messageRepository;
+    public MessageController(MessageService messageService) {
+        this.messageService = messageService;
     }
 
     @GetMapping
-    public ResponseEntity<List<Message>> getMessages() {
-        return ResponseEntity.ok(messageRepository.findAll());
+    public ResponseEntity<List<MessageResponse>> getMessages() {
+        return ResponseEntity.ok(messageService.getAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Message> getMessage(@PathVariable int id) {
-        return ResponseEntity.of(messageRepository.findById((long) id));
+    public ResponseEntity<MessageResponse> getMessage(@PathVariable Long id) {
+        return ResponseEntity.ok(messageService.getById(id));
     }
 
     @GetMapping("/byIndex")
-    public ResponseEntity<Message> getMessageByQueryParam(@RequestParam(name = "id", required = true) int id) {
-        return ResponseEntity.of(messageRepository.findById((long) id));
+    public ResponseEntity<MessageResponse> getMessageByQueryParam(@RequestParam(name = "id", required = true) Long id) {
+        return ResponseEntity.ok(messageService.getById(id));
     }
 
     @PostMapping()
-    @Transactional
-    @ResponseStatus(HttpStatus.CREATED)
-    public void createMessage(@RequestBody Message message) {
-        messageRepository.save(message);
+    public ResponseEntity<MessageResponse> createMessage(@Valid @RequestBody CreateMessageRequest request) {
+        MessageResponse created = messageService.create(request);
+        return ResponseEntity.created(URI.create("/api/messages/" + created.id())).body(created);
     }
 
     @DeleteMapping("/{id}")
-    @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteMessage(@PathVariable int id) {
-        messageRepository.deleteById((long) id);
+    public void deleteMessage(@PathVariable Long id) {
+        messageService.delete(id);
     }
 
     @PutMapping("/{id}")
-    @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateMessage(@PathVariable int id, @RequestBody Message message) {
-        messageRepository.save(message);
+    public void updateMessage(@PathVariable Long id, @Valid @RequestBody UpdateMessageRequest request) {
+        messageService.update(id, request);
     }
 
     @PatchMapping("/{id}")
-    @Transactional
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void updateMessageText(@PathVariable int id, @RequestBody String text) {
-        Message message = messageRepository.findById((long) id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Message not found"));
-
-        message.setText(text);
-        messageRepository.save(message);
+    public void updateMessageText(@PathVariable Long id, @Valid @RequestBody UpdateMessageRequest request) {
+        messageService.update(id, request);
     }
 }

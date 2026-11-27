@@ -3,6 +3,7 @@ package com.nhlstenden.ict.demoles1.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -16,11 +17,12 @@ public class Author {
 
     private String lastname;
 
+    @JsonIgnore
     private String password;
 
 
     @OneToMany(mappedBy = "author")
-    private List<Message> messages;
+    private List<Message> messages = new ArrayList<>();
 
     public Author() {}
 
