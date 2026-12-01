@@ -88,8 +88,13 @@ Controllers never return entities directly, only DTOs.
 
 ## Documentation
 
-The architecture is described as a [Structurizr](https://structurizr.com/) C4 model in
-[`docs/architecture/workspace.dsl`](docs/architecture/workspace.dsl). View it with Structurizr Lite:
+The C4 architecture documentation is in
+[`docs/architecture/workspace.dsl`](docs/architecture/workspace.dsl). To view it, open the
+[Structurizr Playground](https://playground.structurizr.com/) and paste in the contents of
+`workspace.dsl`. The Playground generally produces better results than the Structurizr plugin
+available for IntelliJ.
+
+Alternatively, run the workspace locally with Structurizr Lite in Docker:
 
 ```sh
 docker run -it --rm -p 8081:8080 -v "$PWD/docs/architecture":/usr/local/structurizr structurizr/lite
