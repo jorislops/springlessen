@@ -2,6 +2,5 @@ spring:
   application:
     name: les1
 
-
 greeting:
   default: "Hello, World!"
