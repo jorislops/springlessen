@@ -89,9 +89,7 @@ public class AuthorController {
     @PutMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void updateAuthor(@PathVariable Long id, @Valid @RequestBody UpdateAuthorRequest authorRequest) {
-        Author values = new Author();
-        authorMapper.updateAuthorFromDto(authorRequest, values);
-        authorService.update(id, values, authorRequest.passwordConfirm());
+        authorService.update(id, authorRequest);
     }
 
     @PatchMapping("/{id}")

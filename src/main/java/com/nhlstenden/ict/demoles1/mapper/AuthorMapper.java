@@ -19,10 +19,6 @@ public interface AuthorMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "messages", ignore = true)
-    void updateAuthorFromEntity(Author values, @MappingTarget Author author);
-
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "messages", ignore = true)
     @Mapping(target = "password", ignore = true)
     void updateNameFromEntity(Author values, @MappingTarget Author author);
 

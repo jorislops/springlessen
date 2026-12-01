@@ -2,6 +2,7 @@ package com.nhlstenden.ict.demoles1.service;
 
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
 import com.nhlstenden.ict.demoles1.exception.PasswordMismatchException;
+import com.nhlstenden.ict.demoles1.dto.UpdateAuthorRequest;
 import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
@@ -42,10 +43,10 @@ public class AuthorService {
     }
 
     @Transactional
-    public void update(Long id, Author values, String passwordConfirmation) {
-        validatePasswordConfirmation(values.getPassword(), passwordConfirmation);
+    public void update(Long id, UpdateAuthorRequest request) {
+        validatePasswordConfirmation(request.password(), request.passwordConfirm());
         Author author = findAuthor(id);
-        authorMapper.updateAuthorFromEntity(values, author);
+        authorMapper.updateAuthorFromDto(request, author);
     }
 
     @Transactional
