@@ -1,4 +1,4 @@
-# Spring Lessen – Authors & Messages REST API
+# Spring Example – Authors & Messages REST API
 
 A small Spring Boot REST API for **authors** and their **messages**, used as a teaching example. It shows a layered architecture (controller → service → repository), DTOs, MapStruct mapping, validation, and RFC 9457 `ProblemDetail` error responses, backed by PostgreSQL.
 
