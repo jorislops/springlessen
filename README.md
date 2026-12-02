@@ -63,12 +63,18 @@ Check the controllers in `src/main/java/.../controller` for the exact parameters
 
 ## Tests
 
-Not implemented yet!
+`AuthorServiceTests` runs without a database. The service integration and controller
+end-to-end tests start isolated PostgreSQL containers, so Docker must be running.
+The end-to-end tests also start the application on a random HTTP port.
 
 ```sh
-./mvnw test                                   # all tests
-./mvnw -Dtest=ServiceUpdateTests test         # one test class
+./mvnw -Dtest=AuthorServiceTests test
+./mvnw -Dtest=AuthorServiceIntegrationTests test
+./mvnw -Dtest=AuthorControllerEndToEndTests test
 ```
+
+The existing `Demoles1ApplicationTests` context-load test needs a configured
+datasource when running the full `./mvnw test` suite.
 
 ## Project structure
 

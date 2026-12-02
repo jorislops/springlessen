@@ -67,7 +67,7 @@ public class AuthorService {
     }
 
     private void validatePasswordConfirmation(String password, String confirmation) {
-        if (password == null || confirmation == null || !password.equals(confirmation)) {
+        if (password == null || !password.equals(confirmation)) {
             throw new PasswordMismatchException();
         }
     }
