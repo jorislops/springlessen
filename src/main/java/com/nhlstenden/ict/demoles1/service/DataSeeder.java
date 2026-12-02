@@ -50,7 +50,7 @@ public class DataSeeder implements CommandLineRunner {
                     .toList();
 
         //make sure to save the authors first, so that they have an ID when we assign them to messages
-        //otherwise, only others with message will be saved.
+        //otherwise, only authors with message will be saved.
         authorRepository.saveAll(authors);
 
         final List<Author> subSetOfAuthors =
