@@ -28,3 +28,15 @@ In deze opdracht volg je een verzoek door de applicatie: van de controller naar 
 **Denkvraag:** vergelijk `getAuthorsIncludeMessages()` met `getAuthors()` in dezelfde controller. Wat valt je op aan hun implementatie en aan de responses?
 
 **Resultaat:** teken met pijlen hoe het verzoek door de applicatie loopt, vanaf de controller tot en met de response. Schrijf bij elke stap de naam van de methode die je bent tegengekomen.
+
+## Programmeeropdracht: één auteur met berichten ophalen
+
+Voeg een endpoint toe om één auteur inclusief berichten op te halen: `GET /api/authors/{id}/includeMessages`.
+
+1. Voeg een methode toe aan `AuthorController` en laat deze het verzoek doorgeven aan `AuthorService`.
+2. Haal de auteur met het opgegeven ID **inclusief berichten** op via `AuthorRepository`. Bekijk de bestaande query met `LEFT JOIN FETCH` en zorg dat ook een auteur zonder berichten gevonden wordt.
+3. Geef bij succes HTTP-status `200 OK` en een `AuthorWithMessagesResponse` terug. Gebruik `AuthorMapper`: de response bevat het ID, de naam en de berichtteksten, maar geen wachtwoord. Een auteur zonder berichten heeft een lege lijst.
+4. Geef voor een onbekend ID een `404 Not Found` met de bestaande foutafhandeling. Laat de bestaande endpoints ongewijzigd.
+5. Voeg het verzoek toe aan `src/test/AuthorController.http`. Maak tests voor een auteur met berichten, een auteur zonder berichten en een onbekend ID.
+
+**Op te leveren:** de aangepaste code, tests en het HTTP-verzoek. Beschrijf kort hoe het nieuwe verzoek door de lagen loopt.

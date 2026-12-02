@@ -9,7 +9,7 @@ In deze opdracht ontdek je hoe de applicatie is opgebouwd en hoe de architectuur
 Bekijk de diagrammen `SystemContext`, `Containers`, `Components` en `CreateMessage`. In de README staat ook hoe je de diagrammen lokaal kunt bekijken.
 Mijn ervaring: de lokale weergaven m.b.v. van een IntelliJ plugin is niet zo goed als de [Structurizr Playground](https://playground.structurizr.com/). 
 
-Voor deze opdracht hoef je de applicatie niet te starten.
+Voor de vragen hoef je de applicatie niet te starten. Voor de programmeeropdracht aan het einde wel.
 
 ## Vragen
 
@@ -30,4 +30,15 @@ Voor deze opdracht hoef je de applicatie niet te starten.
 7. Zoek in de code de methode in `MessageController` en de methode in `MessageService` die bij deze stappen horen. Komt de volgorde in de code overeen met het diagram?
 8. Vergelijk `CreateMessage` met `Components`. Wat laat het dynamische diagram zien dat je minder duidelijk ziet in het componentdiagram?
 
-**Resultaat:** maak zelf een eenvoudig diagram voor het ophalen van auteurs met hun berichten. Begin bij de API-gebruiker en teken de belangrijkste stappen tot aan de database en terug. Gebruik de opdracht [Auteurs met berichten ophalen](3%20-%20auteurs-met-berichten-ophalen.md), het architectuurmodel en de code als hulpmiddelen.
+**Resultaat:** maak zelf een eenvoudig diagram voor het ophalen van auteurs met hun berichten. Begin bij de API-gebruiker en teken de belangrijkste stappen tot aan de database en terug. Gebruik de opdracht [Auteurs met berichten ophalen](2%20-%20auteurs-met-berichten-ophalen.md), het architectuurmodel en de code als hulpmiddelen.
+
+## Programmeeropdracht: aantal auteurs
+
+Voeg een endpoint toe dat het aantal auteurs in de database teruggeeft.
+
+1. Maak `GET /api/authors/count` in `AuthorController`. Geef bij succes HTTP-status `200 OK` en het aantal als JSON-getal terug, bijvoorbeeld `3`.
+2. Voeg een methode toe aan `AuthorService` en laat deze het aantal opvragen via `AuthorRepository`. Onderzoek welke methode `JpaRepository` hiervoor al aanbiedt.
+3. Voeg het verzoek toe aan `src/test/AuthorController.http` en controleer de response. Controleer ook dat het aantal verandert wanneer je een auteur toevoegt.
+4. Voeg een test toe voor de servicemethode en een controllertest voor het nieuwe endpoint. Gebruik de bestaande tests als voorbeeld.
+
+**Op te leveren:** de aangepaste code, tests en het HTTP-verzoek. Geef in je diagram aan welke controller-, service- en repositorymethode het nieuwe verzoek gebruikt.

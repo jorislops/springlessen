@@ -62,3 +62,31 @@ Zet een breakpoint in `AuthorController.createAuthor`. Onderzoek welke waarden d
 25. Bekijk `AuthorControllerEndToEndTests`. Welke onderdelen worden daar samen getest? Bedenk een ontbrekende test voor een ongeldig verzoek.
 
 **Op te leveren:** maak een eenvoudig stroomdiagram van `HTTP-verzoek → controller → mapper → service → repository → database → HTTP-response`. 
+
+## Programmeeropdracht: auteur en berichten in één keer aanmaken
+
+Voeg een nieuw endpoint toe waarmee een gebruiker met één HTTP-verzoek een auteur en zijn berichten aanmaakt: `POST /api/authors/withMessages`. Het bestaande endpoint voor het aanmaken van alleen een auteur blijft werken.
+
+Gebruik bijvoorbeeld dit verzoek:
+
+```json
+{
+  "firstname": "Ada",
+  "lastname": "Lovelace",
+  "password": "voorbeeld123",
+  "passwordConfirm": "voorbeeld123",
+  "messages": [
+    { "text": "Mijn eerste bericht" },
+    { "text": "Mijn tweede bericht" }
+  ]
+}
+```
+
+1. Maak een request-DTO voor de auteur en de berichten. Pas dezelfde validatieregels toe als bij het bestaande aanmaken van een auteur en een bericht. De berichtenlijst is verplicht, maar mag leeg zijn. Valideer ook ieder bericht in de lijst; een bericht bevat hier geen `authorId`, omdat de auteur nog wordt aangemaakt.
+2. Voeg een methode toe aan `AuthorController` en een methode aan `AuthorService`. Controleer de wachtwoordbevestiging op dezelfde manier als bij het bestaande endpoint.
+3. Sla de auteur en alle berichten op binnen **één transactie**. Koppel elk bericht aan de nieuwe auteur. Onderzoek welke kant van de JPA-relatie de koppeling beheert en of de huidige relatie automatisch berichten opslaat. Zorg dat bij een fout geen gedeeltelijk resultaat achterblijft.
+4. Geef bij succes `201 Created` terug, met een `Location`-header naar `/api/authors/{id}` en een `AuthorWithMessagesResponse` met de aangemaakte auteur en berichtteksten. Geef geen wachtwoord terug.
+5. Voeg het verzoek toe aan `src/test/AuthorController.http`. Controleer na het aanmaken ook via `GET /api/authors/includeMessages` of de auteur en berichten zijn opgeslagen.
+6. Voeg tests toe voor een auteur met meerdere berichten en met een lege lijst. Test ook ongeldige berichttekst en verschillende wachtwoorden: de API moet een passende foutresponse geven en er mag niets worden opgeslagen. Test daarnaast dat de transactie terugrolt als het opslaan van een bericht mislukt.
+
+**Op te leveren:** de aangepaste code, tests en het HTTP-verzoek. Licht kort toe hoe je de relatie en de transactie hebt ingericht.
