@@ -4,7 +4,7 @@ package com.nhlstenden.ict.demoles1.controller;
 import com.nhlstenden.ict.demoles1.dto.CreateMessageRequest;
 import com.nhlstenden.ict.demoles1.dto.MessageResponse;
 import com.nhlstenden.ict.demoles1.dto.UpdateMessageRequest;
-import com.nhlstenden.ict.demoles1.model.Message;
+import com.nhlstenden.ict.demoles1.mapper.MessageMapper;
 import com.nhlstenden.ict.demoles1.service.MessageService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -19,29 +19,31 @@ import java.util.List;
 public class MessageController {
 
     private final MessageService messageService;
+    private final MessageMapper messageMapper;
 
-    public MessageController(MessageService messageService) {
+    public MessageController(MessageService messageService, MessageMapper messageMapper) {
         this.messageService = messageService;
+        this.messageMapper = messageMapper;
     }
 
     @GetMapping
     public ResponseEntity<List<MessageResponse>> getMessages() {
-        return ResponseEntity.ok(messageService.getAll().stream().map(this::toResponse).toList());
+        return ResponseEntity.ok(messageMapper.toMessageResponses(messageService.getAll()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<MessageResponse> getMessage(@PathVariable Long id) {
-        return ResponseEntity.ok(toResponse(messageService.getById(id)));
+        return ResponseEntity.ok(messageMapper.toMessageResponse(messageService.getById(id)));
     }
 
     @GetMapping("/byIndex")
     public ResponseEntity<MessageResponse> getMessageByQueryParam(@RequestParam(name = "id", required = true) Long id) {
-        return ResponseEntity.ok(toResponse(messageService.getById(id)));
+        return ResponseEntity.ok(messageMapper.toMessageResponse(messageService.getById(id)));
     }
 
     @PostMapping()
     public ResponseEntity<MessageResponse> createMessage(@Valid @RequestBody CreateMessageRequest request) {
-        MessageResponse created = toResponse(messageService.create(request.text(), request.authorId()));
+        MessageResponse created = messageMapper.toMessageResponse(messageService.create(request.text(), request.authorId()));
         return ResponseEntity.created(URI.create("/api/messages/" + created.id())).body(created);
     }
 
@@ -63,7 +65,4 @@ public class MessageController {
         messageService.update(id, request.text());
     }
 
-    private MessageResponse toResponse(Message message) {
-        return new MessageResponse(message.getId(), message.getText());
-    }
 }

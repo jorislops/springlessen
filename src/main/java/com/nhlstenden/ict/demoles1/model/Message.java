@@ -15,11 +15,10 @@ public class Message {
     @Column(nullable = false)
     private String text;
 
-
-
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_id", nullable = false)
-    @JsonIgnore
+    //don't do this (use mapper instead), this
+    //@JsonIgnore
     private Author author;
 
     public Message() {}
@@ -36,8 +35,6 @@ public class Message {
     public void setId(Long id) {
         this.id = id;
     }
-
-
 
     public Message(Long id, String text) {
         this.id = id;
