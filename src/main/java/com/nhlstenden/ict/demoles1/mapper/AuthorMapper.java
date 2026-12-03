@@ -49,7 +49,7 @@ public interface AuthorMapper {
     )
     AuthorWithMessagesResponse toAuthorWithMessagesResponse(Author author);
 
-    AuthorWithMessagesResponse.MessageDto toAuthorWithMessagesResponse(Message message);
+    AuthorWithMessagesResponse.MessageResponse toAuthorWithMessagesResponse(Message message);
 
     List<AuthorWithMessagesResponse> toAuthorWithMessagesResponses(List<Author> authors);
 

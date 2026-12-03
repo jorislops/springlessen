@@ -17,7 +17,6 @@ public record CreateAuthorRequest(
         @Length(min = 1, max = 100, message = "Lastname must be between 1 and 100 characters")
         String lastname,
 
-
         @NotBlank(message = "Password is required")
         @Length(min = 6, max = 64, message = "Password must be between 6 and 64 characters")
         String password,

@@ -125,7 +125,7 @@ class AuthorControllerEndToEndTests {
         assertEquals(201, message.statusCode());
 
         AuthorWithMessagesResponse expected = new AuthorWithMessagesResponse(
-                id, "Ada Lovelace", List.of(new AuthorWithMessagesResponse.MessageDto("Hello")));
+                id, "Ada Lovelace", List.of(new AuthorWithMessagesResponse.MessageResponse("Hello")));
         for (String path : new String[]{"/api/authors", "/api/authors/includeMessages",
                 "/api/authors/byName?name=love", "/api/authors/byNameIncludeMessages?name=ADA"}) {
             HttpResponse<String> response = request("GET", path, null);
