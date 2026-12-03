@@ -9,8 +9,6 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface AuthorMapper {
-//    AuthorRequestDto toAuthorRequestDto(Author author);
-
     Author toAuthorEntity(CreateAuthorRequest createAuthorRequest);
 
     void updateAuthorFromDto(
