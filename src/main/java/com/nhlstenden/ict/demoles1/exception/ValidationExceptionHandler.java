@@ -37,7 +37,7 @@ public class ValidationExceptionHandler {
 
         ProblemDetail problem =
                 ProblemDetail.forStatus(HttpStatus.BAD_REQUEST);
-
+        
         problem.setTitle("Validation Failed");
         problem.setDetail("Validation failed for one or more fields");
 

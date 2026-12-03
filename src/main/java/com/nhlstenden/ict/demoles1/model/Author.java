@@ -17,7 +17,7 @@ public class Author {
 
     private String lastname;
 
-    @JsonIgnore
+//    @JsonIgnore
     private String password;
 
 

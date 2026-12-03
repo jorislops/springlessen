@@ -24,7 +24,6 @@ public record CreateAuthorRequest(
 
         @NotBlank(message = "Password confirmation is required")
         @Length(min = 6, max = 100, message = "Password confirmation must be between 6 and 100 characters")
-        String passwordConfirm)
-            implements Serializable {
+        String passwordConfirm) {
 }
 
