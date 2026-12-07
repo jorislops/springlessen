@@ -14,6 +14,7 @@ workspace "Les 1 - Authors and Messages" "C4 views of the authors and messages A
                     messageService = component "MessageService" "Manages messages and looks up their authors." "Spring service"
                 }
                 authorMapper = component "AuthorMapper" "Maps author request and response DTOs and updates author entities." "MapStruct"
+                messageMapper = component "MessageMapper" "Maps message entities to response DTOs." "MapStruct"
                 group "Repositories" {
                     authorRepository = component "AuthorRepository" "Reads and writes authors, including queries that fetch their messages." "Spring Data JPA"
                     messageRepository = component "MessageRepository" "Reads and writes messages." "Spring Data JPA"
@@ -31,12 +32,13 @@ workspace "Les 1 - Authors and Messages" "C4 views of the authors and messages A
         user -> authorController "Manages authors" "HTTP/JSON"
         user -> messageController "Manages messages" "HTTP/JSON"
         authorController -> authorService "Delegates author operations"
-        authorController -> authorMapper "Maps request and response DTOs"
+        authorController -> authorMapper "Maps request DTOs to author entities"
         messageController -> messageService "Delegates message operations"
         authorController -> exceptionHandler "Errors are handled by"
         messageController -> exceptionHandler "Errors are handled by"
-        authorService -> authorMapper "Maps changes onto author entities"
+        authorService -> authorMapper "Maps author responses and updates author entities"
         authorService -> authorRepository "Reads and writes authors"
+        messageService -> messageMapper "Maps message response DTOs"
         messageService -> authorRepository "Looks up the author when creating a message"
         messageService -> messageRepository "Reads and writes messages"
         dataSeeder -> authorRepository "Creates example authors"

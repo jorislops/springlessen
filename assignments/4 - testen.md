@@ -109,11 +109,11 @@ Schrijf zelf tests voor de bestaande `MessageService.create` en het endpoint `PO
 
 Maak `MessageServiceUnitTests` in hetzelfde package als de service en gebruik `AuthorServiceUnitTests` als voorbeeld.
 
-1. Maak mocks van `AuthorRepository` en `MessageRepository` en maak daarmee een `MessageService`.
+1. Maak mocks van `AuthorRepository`, `MessageRepository` en `MessageMapper` en geef deze mee aan de constructor van `MessageService`.
 2. Test dat bij een bestaand auteur-ID de service een bericht met de opgegeven tekst en auteur aan de berichtenrepository doorgeeft. Laat de mock voor `findById` een bestaande auteur teruggeven. Controleer met Mockito de opgeslagen `Message` en controleer het resultaat van de service.
 3. Test dat bij een onbekend auteur-ID een `ResourceNotFoundException` ontstaat en dat de berichtenrepository niet wordt aangeroepen. Laat `findById` hiervoor een lege `Optional` teruggeven.
 
-Gebruik `when(...).thenReturn(...)` om mockgedrag in te stellen en bijvoorbeeld een `ArgumentCaptor` om de tekst en auteur van het opgeslagen bericht te controleren. Voor het resultaat van `save` kun je de mock het doorgegeven bericht laten teruggeven.
+Gebruik `when(...).thenReturn(...)` om mockgedrag in te stellen en bijvoorbeeld een `ArgumentCaptor` om de tekst en auteur van het opgeslagen bericht te controleren. Voor het resultaat van `save` kun je de mock het doorgegeven bericht laten teruggeven. Stel ook de `MessageMapper`-mock zo in dat `toMessageResponse(...)` voor het opgeslagen bericht een verwachte `MessageResponse` teruggeeft; controleer dat de service die response teruggeeft.
 
 ### B. Test via HTTP en database
 
@@ -129,6 +129,6 @@ Gebruik de bestaande `request`-helper en het patroon van `invalidRequestsReturnP
 ## Op te leveren
 
 - De aangepaste en nieuwe tests, met de namen van de testmethoden die je hebt uitgevoerd.
-- Een korte uitleg per nieuwe test: wat is de voorbereiding, de actie en de controle (Assert, Act, Arrange)?
+- Een korte uitleg per nieuwe test: wat is de voorbereiding, de actie en de controle (Arrange, Act, Assert)?
 - Een korte vergelijking: wat controleert je unit-test met mocks, en wat controleert je HTTP-test met een echte database extra?
 - Een voorbeeld van de foutmelding die je bij onderdeel 2 bewust hebt veroorzaakt en een uitleg waarom de test faalde.

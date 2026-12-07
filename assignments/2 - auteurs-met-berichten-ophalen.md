@@ -13,7 +13,7 @@ In deze opdracht volg je een verzoek door de applicatie: van de controller naar 
 ### Controller
 
 1. Welke URL en HTTP-methode horen bij `getAuthorsIncludeMessages()`? Welke annotaties vertellen je dat?
-2. Wat zit er in de variabele `authors` nadat `authorService.getAll()` is uitgevoerd? Bekijk de inhoud in de debugger.
+2. Wat geeft `authorService.getAll()` terug aan de controller? Bekijk de inhoud in de debugger.
 
 ### Service en repository
 
@@ -22,7 +22,7 @@ In deze opdracht volg je een verzoek door de applicatie: van de controller naar 
 
 ### Response
 
-5. Wat doet `authorMapper.toAuthorWithMessagesResponses(authors)`? Vergelijk in de debugger één `Author` met de bijbehorende `AuthorWithMessagesResponse`.
+5. In `AuthorService.getAll()` wordt `authorMapper.toAuthorWithMessagesResponses(...)` aangeroepen. Wat doet deze methode? Vergelijk in de debugger één `Author` uit de repository met de bijbehorende `AuthorWithMessagesResponse`.
 6. Bekijk de uiteindelijke JSON-response. Welke informatie over een auteur en een bericht zie je terug? Welke informatie uit `Author` zie je niet?
 
 **Denkvraag:** vergelijk `getAuthorsIncludeMessages()` met `getAuthors()` in dezelfde controller. Wat valt je op aan hun implementatie en aan de responses?
