@@ -1,6 +1,8 @@
 package com.nhlstenden.ict.demoles1.service;
 
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
+import com.nhlstenden.ict.demoles1.dto.MessageResponse;
+import com.nhlstenden.ict.demoles1.mapper.MessageMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
 import com.nhlstenden.ict.demoles1.model.Message;
 import com.nhlstenden.ict.demoles1.repository.AuthorRepository;
@@ -14,27 +16,30 @@ import java.util.List;
 public class MessageService {
     private final MessageRepository messageRepository;
     private final AuthorRepository authorRepository;
+    private final MessageMapper messageMapper;
 
-    public MessageService(MessageRepository messageRepository, AuthorRepository authorRepository) {
+    public MessageService(MessageRepository messageRepository, AuthorRepository authorRepository,
+                          MessageMapper messageMapper) {
         this.messageRepository = messageRepository;
         this.authorRepository = authorRepository;
+        this.messageMapper = messageMapper;
     }
 
     @Transactional(readOnly = true)
-    public List<Message> getAll() {
-        return messageRepository.findAll();
+    public List<MessageResponse> getAll() {
+        return messageMapper.toMessageResponses(messageRepository.findAll());
     }
 
     @Transactional(readOnly = true)
-    public Message getById(Long id) {
-        return findMessage(id);
+    public MessageResponse getById(Long id) {
+        return messageMapper.toMessageResponse(findMessage(id));
     }
 
     @Transactional
-    public Message create(String text, Long authorId) {
+    public MessageResponse create(String text, Long authorId) {
         Author author = authorRepository.findById(authorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Author", authorId));
-        return messageRepository.save(new Message(text, author));
+        return messageMapper.toMessageResponse(messageRepository.save(new Message(text, author)));
     }
 
     @Transactional

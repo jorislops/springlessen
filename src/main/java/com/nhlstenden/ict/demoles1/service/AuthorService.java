@@ -2,6 +2,8 @@ package com.nhlstenden.ict.demoles1.service;
 
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
 import com.nhlstenden.ict.demoles1.exception.PasswordMismatchException;
+import com.nhlstenden.ict.demoles1.dto.AuthorResponse;
+import com.nhlstenden.ict.demoles1.dto.AuthorWithMessagesResponse;
 import com.nhlstenden.ict.demoles1.dto.UpdateAuthorRequest;
 import com.nhlstenden.ict.demoles1.mapper.AuthorMapper;
 import com.nhlstenden.ict.demoles1.model.Author;
@@ -22,24 +24,25 @@ public class AuthorService {
     }
 
     @Transactional(readOnly = true)
-    public List<Author> getAll() {
-        return authorRepository.findAllIncludeMessages();
+    public List<AuthorWithMessagesResponse> getAll() {
+        return authorMapper.toAuthorWithMessagesResponses(authorRepository.findAllIncludeMessages());
     }
 
     @Transactional(readOnly = true)
-    public Author getById(Long id) {
-        return findAuthor(id);
+    public AuthorResponse getById(Long id) {
+        return authorMapper.toAuthorResponse(findAuthor(id));
     }
 
     @Transactional(readOnly = true)
-    public List<Author> findByName(String name) {
-        return authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name);
+    public List<AuthorWithMessagesResponse> findByName(String name) {
+        return authorMapper.toAuthorWithMessagesResponses(
+                authorRepository.findAuthorByNameContainingIgnoreCaseIncludeMessages(name));
     }
 
     @Transactional
-    public Author create(Author author, String passwordConfirmation) {
+    public AuthorResponse create(Author author, String passwordConfirmation) {
         validatePasswordConfirmation(author.getPassword(), passwordConfirmation);
-        return authorRepository.save(author);
+        return authorMapper.toAuthorResponse(authorRepository.save(author));
     }
 
     @Transactional

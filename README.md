@@ -26,6 +26,8 @@ A small Spring Boot REST API for **authors** and their **messages**, used as a t
 
    The `dev` profile (`src/main/resources/application-dev.yml`) configures the local database connection, recreates the schema on every start (`ddl-auto: create-drop`), and activates `DataSeeder`, which fills the database with 10 fake authors and 30 messages.
 
+   `data-seeder.author-probability` (default `0.8`) determines the fraction of authors eligible to receive messages. The subset is the first authors in generation order, with its size rounded to the nearest whole number. It must be between `0` and `1`, and must select at least one author when messages are generated.
+
 ### Running with the `dev` profile in IntelliJ IDEA
 
 1. Open the project (File → Open → select `pom.xml`) and let Maven import finish.

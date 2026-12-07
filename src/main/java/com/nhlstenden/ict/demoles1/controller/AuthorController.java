@@ -27,55 +27,38 @@ public class AuthorController {
 
     @GetMapping
     public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthors() {
-        List<Author> authors = authorService.getAll();
-        List<AuthorWithMessagesResponse> responses =
-                authorMapper.toAuthorWithMessagesResponses(authors);
-        return ResponseEntity.ok(responses);
+        return ResponseEntity.ok(authorService.getAll());
     }
 
     @GetMapping("/includeMessages")
     public ResponseEntity<List<AuthorWithMessagesResponse>> getAuthorsIncludeMessages() {
-        List<Author> authors = authorService.getAll();
-        List<AuthorWithMessagesResponse> responses =
-                authorMapper.toAuthorWithMessagesResponses(authors);
-        return ResponseEntity.ok(responses);
+        return ResponseEntity.ok(authorService.getAll());
     }
 
     @GetMapping("/byName")
     public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByName(@RequestParam(name = "name", required = true) String name) {
-        List<Author> authors = authorService.findByName(name);
-        List<AuthorWithMessagesResponse> responses =
-                authorMapper.toAuthorWithMessagesResponses(authors);
-        return ResponseEntity.ok(responses);
+        return ResponseEntity.ok(authorService.findByName(name));
     }
 
     @GetMapping("/byNameIncludeMessages")
     public ResponseEntity<List<AuthorWithMessagesResponse>> findAuthorsByNameIncludeMessages(@RequestParam(name = "name", required = true) String name) {
-        List<Author> authors = authorService.findByName(name);
-        List<AuthorWithMessagesResponse> responses =
-                authorMapper.toAuthorWithMessagesResponses(authors);
-        return ResponseEntity.ok(responses);
+        return ResponseEntity.ok(authorService.findByName(name));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AuthorResponse> getAuthor(@PathVariable Long id) {
-        Author author = authorService.getById(id);
-        AuthorResponse response = authorMapper.toAuthorResponse(author);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(authorService.getById(id));
     }
 
     @GetMapping("/byIndex")
     public ResponseEntity<AuthorResponse> getAuthorByQueryParam(@RequestParam(name = "id") Long id) {
-        Author author = authorService.getById(id);
-        AuthorResponse response = authorMapper.toAuthorResponse(author);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(authorService.getById(id));
     }
 
     @PostMapping
     public ResponseEntity<AuthorResponse> createAuthor(@Valid @RequestBody CreateAuthorRequest request) {
-        Author authorValues = authorMapper.toAuthorEntity(request);
-        Author author = authorService.create(authorValues, request.passwordConfirm());
-        AuthorResponse created = authorMapper.toAuthorResponse(author);
+        AuthorResponse created = authorService.create(
+                authorMapper.toAuthorEntity(request), request.passwordConfirm());
         String locationPath = "/api/authors/" + created.id();
         URI location = URI.create(locationPath);
         return ResponseEntity.created(location).body(created);

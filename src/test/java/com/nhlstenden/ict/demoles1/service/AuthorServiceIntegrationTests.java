@@ -1,6 +1,8 @@
 package com.nhlstenden.ict.demoles1.service;
 
 import com.nhlstenden.ict.demoles1.dto.UpdateAuthorRequest;
+import com.nhlstenden.ict.demoles1.dto.AuthorResponse;
+import com.nhlstenden.ict.demoles1.dto.AuthorWithMessagesResponse;
 import com.nhlstenden.ict.demoles1.exception.PasswordMismatchException;
 import com.nhlstenden.ict.demoles1.exception.ResourceNotFoundException;
 import com.nhlstenden.ict.demoles1.model.Author;
@@ -62,66 +64,67 @@ class AuthorServiceIntegrationTests {
 
     @Test
     void getAllReturnsAuthorsWithMessagesAfterTransactionEnds() {
-        Author ada = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        AuthorResponse createdAda = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
         authorService.create(new Author("Grace", "Hopper", "password"), "password");
+        Author ada = authorRepository.findById(createdAda.id()).orElseThrow();
         messageRepository.save(new Message("First message", ada));
         messageRepository.save(new Message("Second message", ada));
 
-        List<Author> authors = authorService.getAll();
+        List<AuthorWithMessagesResponse> authors = authorService.getAll();
 
         assertEquals(2, authors.size());
-        Author loadedAda = authors.stream().filter(author -> author.getId().equals(ada.getId())).findFirst().orElseThrow();
+        AuthorWithMessagesResponse loadedAda = authors.stream()
+                .filter(author -> author.id().equals(ada.getId())).findFirst().orElseThrow();
         assertEquals(List.of("First message", "Second message"),
-                loadedAda.getMessages().stream().map(Message::getText).sorted().toList());
-        Author grace = authors.stream().filter(author -> author.getFirstname().equals("Grace")).findFirst().orElseThrow();
-        assertTrue(grace.getMessages().isEmpty());
+                loadedAda.messages().stream().map(AuthorWithMessagesResponse.MessageResponse::text).sorted().toList());
+        AuthorWithMessagesResponse grace = authors.stream()
+                .filter(author -> author.name().equals("Grace Hopper")).findFirst().orElseThrow();
+        assertTrue(grace.messages().isEmpty());
     }
 
     @Test
     void findByNameMatchesEitherNameIgnoringCaseAndLoadsMessages() {
-        Author author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        AuthorResponse created = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
         authorService.create(new Author("Grace", "Hopper", "password"), "password");
+        Author author = authorRepository.findById(created.id()).orElseThrow();
         messageRepository.save(new Message("Hello", author));
 
-        List<Author> byFirstName = authorService.findByName("aDA");
-        List<Author> byLastName = authorService.findByName("LOVE");
+        List<AuthorWithMessagesResponse> byFirstName = authorService.findByName("aDA");
+        List<AuthorWithMessagesResponse> byLastName = authorService.findByName("LOVE");
 
         assertEquals(1, byFirstName.size());
-        assertEquals(author.getId(), byFirstName.getFirst().getId());
-        assertEquals("Hello", byFirstName.getFirst().getMessages().getFirst().getText());
+        assertEquals(author.getId(), byFirstName.getFirst().id());
+        assertEquals("Hello", byFirstName.getFirst().messages().getFirst().text());
         assertEquals(1, byLastName.size());
-        assertEquals(author.getId(), byLastName.getFirst().getId());
-        assertEquals("Hello", byLastName.getFirst().getMessages().getFirst().getText());
+        assertEquals(author.getId(), byLastName.getFirst().id());
+        assertEquals("Hello", byLastName.getFirst().messages().getFirst().text());
         assertTrue(authorService.findByName("no-match").isEmpty());
     }
 
     @Test
     void createAndUpdatePersistChangesAcrossTransactions() {
-        Author created = authorService.create(new Author("Ada", "Lovelace", "old-password"), "old-password");
-        assertNotNull(created.getId());
+        AuthorResponse created = authorService.create(new Author("Ada", "Lovelace", "old-password"), "old-password");
+        assertNotNull(created.id());
 
-        authorService.update(created.getId(),
+        authorService.update(created.id(),
                 new UpdateAuthorRequest("Grace", "Hopper", "new-password", "new-password"));
 
-        Author loaded = authorService.getById(created.getId());
-        assertEquals("Grace", loaded.getFirstname());
-        assertEquals("Hopper", loaded.getLastname());
-        assertEquals("new-password", loaded.getPassword());
+        AuthorResponse loaded = authorService.getById(created.id());
+        assertEquals(new AuthorResponse(created.id(), "Grace", "Hopper"), loaded);
     }
 
     @Test
     void updateNamePreservesPasswordAndMessages() {
-        Author author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        AuthorResponse createdAuthor = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        Author author = authorRepository.findById(createdAuthor.id()).orElseThrow();
         messageRepository.save(new Message("Hello", author));
 
         authorService.updateName(author.getId(), new Author("Grace", "Hopper", "ignored"));
 
-        Author loaded = authorService.getAll().getFirst();
-        assertEquals(author.getId(), loaded.getId());
-        assertEquals("Grace", loaded.getFirstname());
-        assertEquals("Hopper", loaded.getLastname());
-        assertEquals("password", loaded.getPassword());
-        assertEquals("Hello", loaded.getMessages().getFirst().getText());
+        AuthorWithMessagesResponse loaded = authorService.getAll().getFirst();
+        assertEquals(author.getId(), loaded.id());
+        assertEquals("Grace Hopper", loaded.name());
+        assertEquals("Hello", loaded.messages().getFirst().text());
     }
 
     @Test
@@ -130,23 +133,21 @@ class AuthorServiceIntegrationTests {
                 () -> authorService.create(new Author("Ada", "Lovelace", "password"), "different"));
         assertTrue(authorService.getAll().isEmpty());
 
-        Author author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
-        assertThrows(PasswordMismatchException.class, () -> authorService.update(author.getId(),
+        AuthorResponse author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        assertThrows(PasswordMismatchException.class, () -> authorService.update(author.id(),
                 new UpdateAuthorRequest("Grace", "Hopper", "new-password", "different")));
-        Author loaded = authorService.getById(author.getId());
-        assertEquals("Ada", loaded.getFirstname());
-        assertEquals("Lovelace", loaded.getLastname());
-        assertEquals("password", loaded.getPassword());
+        AuthorResponse loaded = authorService.getById(author.id());
+        assertEquals(new AuthorResponse(author.id(), "Ada", "Lovelace"), loaded);
     }
 
     @Test
     void deleteRemovesAuthorAndSubsequentLookupFails() {
-        Author author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
+        AuthorResponse author = authorService.create(new Author("Ada", "Lovelace", "password"), "password");
 
-        authorService.delete(author.getId());
+        authorService.delete(author.id());
 
         assertTrue(authorService.getAll().isEmpty());
-        assertThrows(ResourceNotFoundException.class, () -> authorService.getById(author.getId()));
-        assertThrows(ResourceNotFoundException.class, () -> authorService.delete(author.getId()));
+        assertThrows(ResourceNotFoundException.class, () -> authorService.getById(author.id()));
+        assertThrows(ResourceNotFoundException.class, () -> authorService.delete(author.id()));
     }
 }

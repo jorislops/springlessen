@@ -40,6 +40,10 @@ public class DataSeeder implements CommandLineRunner {
     //this annotation is needed to make sure that the author and message are saved in the same transaction, otherwise detached entity exception will be thrown when saving the message with an author that is not yet saved.
     @Transactional
     public void run(String... args) throws Exception {
+        if (!Float.isFinite(AUTHOR_PROBABILITY) || AUTHOR_PROBABILITY < 0 || AUTHOR_PROBABILITY > 1) {
+            throw new IllegalStateException("data-seeder.author-probability must be between 0 and 1.");
+        }
+
         var faker = new Faker(new Random(42));
 
         var authors =
@@ -53,10 +57,16 @@ public class DataSeeder implements CommandLineRunner {
         //otherwise, only authors with message will be saved.
         authorRepository.saveAll(authors);
 
-        final List<Author> subSetOfAuthors =
-                authors.stream()
-                .filter(author -> faker.random().nextDouble(0, 1) < AUTHOR_PROBABILITY)
-                        .toList();
+        int subsetSize = Math.round(authors.size() * AUTHOR_PROBABILITY);
+        final List<Author> subSetOfAuthors = authors.subList(0, subsetSize);
+
+        if (NUMBER_OF_MESSAGES > 0 && subSetOfAuthors.isEmpty()) {
+            throw new IllegalStateException(
+                    "Cannot seed messages because no authors were selected. "
+                            + "Increase data-seeder.number-of-authors or "
+                            + "data-seeder.author-probability so the rounded subset contains at least one author."
+            );
+        }
 
         var messages =
                 IntStream
@@ -71,4 +81,3 @@ public class DataSeeder implements CommandLineRunner {
         messageRepository.saveAll(messages);
     }
 }
-
