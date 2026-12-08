@@ -1,0 +1,75 @@
+@startuml
+title Author code-level component dependencies
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Web layer" as Web {
+  [AuthorController] as AuthorController
+  [CreateAuthorRequest\n<<request DTO>>] as CreateAuthorRequest
+  [UpdateAuthorRequest\n<<request DTO>>] as UpdateAuthorRequest
+  [UpdateAuthorNameRequest\n<<request DTO>>] as UpdateAuthorNameRequest
+  [AuthorResponse\n<<response DTO>>] as AuthorResponse
+  [AuthorWithMessagesResponse\n<<response DTO>>] as AuthorWithMessagesResponse
+}
+
+package "Application layer" as Application {
+  [AuthorService] as AuthorService
+  [MapStruct generated\nAuthorMapper implementation] as AuthorMapperImpl
+}
+
+package "Persistence layer" as Persistence {
+  [Spring Data generated\nAuthorRepository implementation] as AuthorRepositoryImpl
+}
+
+package "Domain layer" as Domain {
+  [Author entity] as Author
+}
+
+() "AuthorMapper" as AuthorMapper
+() "AuthorRepository" as AuthorRepository
+
+AuthorMapperImpl -right-( AuthorMapper
+AuthorRepositoryImpl -right-( AuthorRepository
+
+AuthorController --> AuthorService : calls
+AuthorController ..> CreateAuthorRequest : receives
+AuthorController ..> UpdateAuthorRequest : receives
+AuthorController ..> UpdateAuthorNameRequest : receives
+AuthorController ..> AuthorResponse : returns
+AuthorController ..> AuthorWithMessagesResponse : returns
+AuthorController --> AuthorMapper : maps DTOs
+
+AuthorService --> AuthorMapper : maps entities
+AuthorService --> AuthorRepository : reads/writes
+AuthorMapper --> Author : maps to/from
+AuthorRepository --> Author : persists
+
+Web -[hidden]down-> Application
+Application -[hidden]down-> Persistence
+Persistence -[hidden]down-> Domain
+
+note right of AuthorMapper
+AuthorMapper is an interface.
+
+It defines conversions between:
+- request DTOs and Author
+- Author and response DTOs
+
+MapStruct generates the implementation.
+end note
+
+note right of AuthorRepository
+AuthorRepository is an interface.
+
+It defines persistence operations
+and custom author queries.
+
+Spring Data generates the implementation.
+AuthorService depends on this contract,
+not on a concrete database class.
+end note
+
+@enduml

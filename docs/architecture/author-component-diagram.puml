@@ -1,0 +1,62 @@
+@startuml
+title Author code-level component diagram
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam linetype ortho
+skinparam packageStyle rectangle
+
+package "Web layer" as Web {
+  component AuthorController
+  component "CreateAuthorRequest\n<<request DTO>>" as CreateAuthorRequest
+  component "UpdateAuthorRequest\n<<request DTO>>" as UpdateAuthorRequest
+  component "UpdateAuthorNameRequest\n<<request DTO>>" as UpdateAuthorNameRequest
+  component "AuthorResponse\n<<response DTO>>" as AuthorResponse
+  component "AuthorWithMessagesResponse\n<<response DTO>>" as AuthorWithMessagesResponse
+}
+
+package "Application layer" as Application {
+  component AuthorService
+  interface AuthorMapper
+}
+
+package "Persistence layer" as Persistence {
+  interface AuthorRepository
+  component "Spring Data JPA\nimplementation" as JpaAuthorRepository
+
+  JpaAuthorRepository ..|> AuthorRepository
+}
+
+package "Domain layer" as Domain {
+  component Author
+}
+
+AuthorController --> AuthorService : calls
+AuthorController ..> CreateAuthorRequest : receives
+AuthorController ..> UpdateAuthorRequest : receives
+AuthorController ..> UpdateAuthorNameRequest : receives
+AuthorController ..> AuthorResponse : returns
+AuthorController ..> AuthorWithMessagesResponse : returns
+AuthorController --> AuthorMapper : maps DTOs
+
+AuthorService --> AuthorRepository : reads/writes
+AuthorService --> AuthorMapper : maps entities
+AuthorMapper --> Author
+AuthorRepository --> Author
+
+Web -[hidden]down-> Application
+Application -[hidden]down-> Persistence
+Persistence -[hidden]down-> Domain
+
+note right of AuthorMapper
+MapStruct interface.
+The generated mapper is
+provided by Spring.
+end note
+
+note right of CreateAuthorRequest
+Request DTOs are validated
+at the HTTP boundary.
+end note
+
+@enduml

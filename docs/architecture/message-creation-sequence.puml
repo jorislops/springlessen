@@ -1,0 +1,28 @@
+@startuml
+title Creating a message - DTO and interface boundaries
+
+actor User
+participant MessageController
+participant "CreateMessageRequest\n<<request DTO>>" as RequestDTO
+participant MessageService
+participant "AuthorRepositoryPort\n<<interface>>" as AuthorRepositoryPort
+participant "MessageRepositoryPort\n<<interface>>" as MessageRepositoryPort
+participant "MessageResponse\n<<response DTO>>" as ResponseDTO
+
+User -> MessageController: POST /api/messages
+MessageController -> RequestDTO: validate
+MessageController -> MessageService: create(request DTO)
+MessageService -> AuthorRepositoryPort: find author
+AuthorRepositoryPort --> MessageService: Author
+MessageService -> MessageRepositoryPort: save(Message)
+MessageRepositoryPort --> MessageService: Message
+MessageService --> MessageController: Message
+MessageController -> ResponseDTO: map entity
+MessageController --> User: 201 + response DTO
+
+note over RequestDTO,ResponseDTO
+Request and response DTOs cross the web boundary.
+The service works with domain objects, not HTTP DTOs.
+end note
+
+@enduml

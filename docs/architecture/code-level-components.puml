@@ -1,0 +1,36 @@
+@startuml
+title Code-level component diagram - layered architecture
+
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam linetype ortho
+
+component "Web layer\n\n[AuthorController]\n[MessageController]\n\n<<request DTO>>\n[CreateMessageRequest]\n[UpdateMessageRequest]\n\n<<response DTO>>\n[AuthorResponse]\n[MessageResponse]" as Web
+
+component "Application layer\n\n<<interface>>\n[AuthorUseCase]\n[MessageUseCase]\n\n[AuthorService]\n[MessageService]" as Application
+
+component "Persistence layer\n\n<<ports / interfaces>>\n[AuthorRepositoryPort]\n[MessageRepositoryPort]\n\n<<adapters>>\n[JpaAuthorRepository]\n[JpaMessageRepository]" as Persistence
+
+component "Domain layer\n\n[Author]\n[Message]\n\nBusiness data and relationships" as Domain
+
+Web -down-> Application : calls use-case interfaces
+Application -down-> Persistence : depends on repository ports
+Persistence -down-> Domain : stores and loads entities
+
+note right of Web
+DTOs cross the HTTP boundary.
+They are not domain entities.
+end note
+
+note right of Application
+Services implement the
+application use cases.
+end note
+
+note right of Persistence
+Adapters implement ports.
+The application layer does not
+depend on JPA details.
+end note
+
+@enduml
